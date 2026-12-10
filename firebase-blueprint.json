@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account preferences, country, language, active business pointer, and Kenya DPA consent metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "fullName": { "type": "string", "description": "User full name." },
+        "email": { "type": "string", "description": "Verified email address." },
+        "phone": { "type": "string", "description": "Optional phone number in E.164 format." },
+        "country": { "type": "string", "description": "Primary country code (KE, UG, TZ, RW)." },
+        "language": { "type": "string", "description": "Preferred UI language code (en, sw)." },
+        "activeBusinessId": { "type": "string", "description": "Currently selected business document ID." },
+        "consentAccepted": { "type": "boolean", "description": "Kenya Data Protection Act consent flag." },
+        "deletionRequested": { "type": "boolean", "description": "Whether user requested account data deletion." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "fullName", "email", "country", "language", "consentAccepted", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Multi-tenant business workspace with industry category, tax config, branches, and subscription plan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "UID of the business owner." },
+        "memberUids": { "type": "array", "description": "Authorized member UIDs (max 25)." },
+        "name": { "type": "string", "description": "Business display name." },
+        "category": { "type": "string", "description": "Industry template category." },
+        "description": { "type": "string", "description": "Optional business description." },
+        "country": { "type": "string", "description": "Country code (KE, UG, TZ, RW)." },
+        "county": { "type": "string", "description": "County or region." },
+        "town": { "type": "string", "description": "Town or city." },
+        "address": { "type": "string", "description": "Physical location." },
+        "phone": { "type": "string", "description": "Business phone." },
+        "email": { "type": "string", "description": "Business email." },
+        "currency": { "type": "string", "description": "Currency code (KES, UGX, TZS, RWF)." },
+        "taxRatePercent": { "type": "number", "description": "Configured VAT/tax percentage." },
+        "taxInclusive": { "type": "boolean", "description": "Whether product prices include tax." },
+        "inventoryEnabled": { "type": "boolean", "description": "Whether stock tracking is enabled." },
+        "mpesaPaybillOrTill": { "type": "string", "description": "Business Paybill or Till number." },
+        "openingHours": { "type": "string", "description": "Operating hours." },
+        "financialYearStart": { "type": "string", "description": "Financial year start month." },
+        "paymentMethods": { "type": "array", "description": "Accepted payment methods." },
+        "branches": { "type": "array", "description": "Configured branch names." },
+        "subscriptionPlan": { "type": "string", "enum": ["STARTER", "BASIC", "BUSINESS", "GROWTH", "ENTERPRISE"] },
+        "subscriptionStatus": { "type": "string", "enum": ["ACTIVE", "PENDING_MPESA", "GRACE", "EXPIRED"] },
+        "onboardingCompleted": { "type": "boolean" },
+        "aiQueriesUsedMonth": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "memberUids", "name", "category", "country", "currency", "taxRatePercent", "taxInclusive", "inventoryEnabled", "paymentMethods", "branches", "subscriptionPlan", "subscriptionStatus", "onboardingCompleted", "aiQueriesUsedMonth", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory item or service owned by a business.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "barcode": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "brand": { "type": "string" },
+        "unit": { "type": "string" },
+        "buyingPrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "minStock": { "type": "number" },
+        "reorderQty": { "type": "number" },
+        "supplierName": { "type": "string" },
+        "batchNumber": { "type": "string" },
+        "expiryDateLabel": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "name", "sku", "category", "unit", "buyingPrice", "sellingPrice", "quantity", "minStock", "reorderQty", "archived", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock movement audit entry.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "movementType": { "type": "string", "enum": ["OPENING_STOCK", "SALE_DEDUCTION", "RESTOCK", "ADJUSTMENT", "RETURN", "TRANSFER"] },
+        "quantityDelta": { "type": "number" },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "reason": { "type": "string" },
+        "branchName": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "productId", "productName", "movementType", "quantityDelta", "previousQty", "newQty", "reason", "actorUid", "actorName", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "POS transaction record with COGS, tax, payment allocation, and idempotent clientTxnId.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "clientTxnId": { "type": "string" },
+        "receiptNumber": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "cogsTotal": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "MPESA", "BANK", "CREDIT", "SPLIT"] },
+        "paymentReference": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "branchName": { "type": "string" },
+        "cashierUid": { "type": "string" },
+        "cashierName": { "type": "string" },
+        "status": { "type": "string", "enum": ["COMPLETED", "CREDIT_PARTIAL", "REFUNDED"] },
+        "syncStatus": { "type": "string", "enum": ["SYNCED", "PENDING_SYNC", "FAILED"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "clientTxnId", "receiptNumber", "itemsSummary", "itemCount", "subtotal", "discountAmount", "taxAmount", "totalAmount", "cogsTotal", "amountPaid", "balanceDue", "paymentMethod", "cashierUid", "cashierName", "status", "syncStatus", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operating expense record.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "reference": { "type": "string" },
+        "branchName": { "type": "string" },
+        "recurring": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "recordedByUid": { "type": "string" },
+        "recordedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "title", "category", "amount", "paymentMethod", "recurring", "recordedByUid", "recordedByName", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "CRM customer with credit limit, debt balance, and loyalty points.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "segment": { "type": "string", "enum": ["REGULAR", "VIP", "WHOLESALE", "CREDIT"] },
+        "creditLimit": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "loyaltyPoints": { "type": "integer" },
+        "totalSpent": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "name", "phone", "segment", "creditLimit", "outstandingBalance", "loyaltyPoints", "totalSpent", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Business supplier profile and payable balance.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "category": { "type": "string" },
+        "productsSummary": { "type": "string" },
+        "unitPriceHint": { "type": "number" },
+        "balanceOwed": { "type": "number" },
+        "rating": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "name", "phone", "category", "productsSummary", "unitPriceHint", "balanceOwed", "rating", "createdAt", "updatedAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Supplier purchase order and goods received record.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "totalCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["ORDERED", "RECEIVED", "PAID"] },
+        "branchName": { "type": "string" },
+        "invoiceRef": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "supplierId", "supplierName", "itemsSummary", "totalCost", "status", "createdAt", "updatedAt"]
+    },
+    "IndustryRecord": {
+      "title": "IndustryRecord",
+      "description": "Industry-specific workflow item (restaurant KOT/table, hotel room, salon booking, hardware quote, agri harvest, services project).",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "moduleType": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "status": { "type": "string" },
+        "amount": { "type": "number" },
+        "scheduledLabel": { "type": "string" },
+        "assigneeName": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "moduleType", "title", "subtitle", "status", "amount", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Role-based access control entry for business staff.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "staffUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "ADMIN", "MANAGER", "CASHIER", "ACCOUNTANT", "INVENTORY_MANAGER", "SALES"] },
+        "branchName": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "staffUid", "displayName", "email", "role", "branchName", "active", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable business audit trail event.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "action": { "type": "string" },
+        "module": { "type": "string" },
+        "summary": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "action", "module", "summary", "actorUid", "actorName", "createdAt"]
+    },
+    "SubscriptionOrder": {
+      "title": "SubscriptionOrder",
+      "description": "M-PESA Daraja STK Push subscription order awaiting server callback verification.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "planId": { "type": "string", "enum": ["STARTER", "BASIC", "BUSINESS", "GROWTH", "ENTERPRISE"] },
+        "billingCycle": { "type": "string", "enum": ["MONTHLY", "ANNUAL"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "mpesaPhone": { "type": "string" },
+        "checkoutRequestId": { "type": "string" },
+        "mpesaReceipt": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_DARAJA_CALLBACK", "MANUAL_REVIEW", "VERIFIED", "FAILED"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "memberUids", "planId", "billingCycle", "amount", "currency", "mpesaPhone", "status", "createdAt", "updatedAt"]
+    },
+    "MarketplaceListing": {
+      "title": "MarketplaceListing",
+      "description": "Public B2B wholesale marketplace product listing without personal PII.",
+      "type": "object",
+      "properties": {
+        "supplierBusinessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "productName": { "type": "string" },
+        "category": { "type": "string" },
+        "unit": { "type": "string" },
+        "wholesalePrice": { "type": "number" },
+        "currency": { "type": "string" },
+        "minOrderQty": { "type": "integer" },
+        "county": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierBusinessId", "ownerId", "supplierName", "productName", "category", "unit", "wholesalePrice", "currency", "minOrderQty", "county", "verified", "rating", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/user_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and DPA consent settings."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Multi-tenant business entities."
+    },
+    "/businesses/{businessId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Inventory catalog scoped to businessId."
+    },
+    "/businesses/{businessId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Immutable stock movement audit trail."
+    },
+    "/businesses/{businessId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "POS transactions scoped to businessId."
+    },
+    "/businesses/{businessId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Operating expenses scoped to businessId."
+    },
+    "/businesses/{businessId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer CRM records scoped to businessId."
+    },
+    "/businesses/{businessId}/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Supplier records scoped to businessId."
+    },
+    "/businesses/{businessId}/purchase_orders/{poId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Purchase orders scoped to businessId."
+    },
+    "/businesses/{businessId}/industry_records/{recordId}": {
+      "schema": { "$ref": "#/entities/IndustryRecord" },
+      "description": "Industry-specific workflow records scoped to businessId."
+    },
+    "/businesses/{businessId}/staff_members/{memberDocId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Role-based staff members scoped to businessId."
+    },
+    "/businesses/{businessId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit log entries scoped to businessId."
+    },
+    "/businesses/{businessId}/subscription_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/SubscriptionOrder" },
+      "description": "M-PESA subscription orders awaiting backend Daraja verification."
+    },
+    "/marketplace_listings/{listingId}": {
+      "schema": { "$ref": "#/entities/MarketplaceListing" },
+      "description": "B2B supplier marketplace listings."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "BiasharaOS",
+  "description": "One Platform. Every Business. Better Decisions. Multi-tenant African business operating system with POS, inventory, finance, CRM, suppliers, subscriptions, and Biashara AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

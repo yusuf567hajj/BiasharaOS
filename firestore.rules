@@ -1,0 +1,716 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNumber(v) {
+      return v is int || v is float;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isPlatformAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        ('email' in request.auth.token &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email == 'yusufmasoud522@gmail.com' &&
+         request.auth.token.email_verified == true)
+      );
+    }
+
+    function isBoundedString(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidMemberList(data) {
+      return data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             data.memberUids.size() <= 25 &&
+             data.ownerId in data.memberUids;
+    }
+
+    function isMember(data) {
+      return isSignedIn() && request.auth.uid in data.memberUids;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && request.auth.uid == data.ownerId;
+    }
+
+    function businessExists(businessId) {
+      return exists(/databases/$(database)/documents/businesses/$(businessId)) ||
+             existsAfter(/databases/$(database)/documents/businesses/$(businessId));
+    }
+
+    // --- 1. USER PROFILES ---
+    function isValidUserProfile(data) {
+      return isBoundedString(data.userId, 1, 128) &&
+             isBoundedString(data.fullName, 1, 120) &&
+             isBoundedString(data.email, 3, 180) &&
+             isBoundedString(data.country, 2, 10) &&
+             isBoundedString(data.language, 2, 10) &&
+             data.consentAccepted is bool &&
+             isOptionalBoundedString(data, 'phone', 30) &&
+             isOptionalBoundedString(data, 'activeBusinessId', 128) &&
+             (!('deletionRequested' in data) || data.deletionRequested is bool);
+    }
+
+    match /user_profiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'email', 'country', 'language', 'consentAccepted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'email', 'phone', 'country', 'language', 'activeBusinessId', 'consentAccepted', 'deletionRequested', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'country', 'language', 'activeBusinessId', 'consentAccepted', 'deletionRequested', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // --- 2. BUSINESSES ---
+    function isValidBusiness(data) {
+      return isBoundedString(data.ownerId, 1, 128) &&
+             isValidMemberList(data) &&
+             isBoundedString(data.name, 1, 120) &&
+             isBoundedString(data.category, 1, 60) &&
+             isBoundedString(data.country, 2, 10) &&
+             isBoundedString(data.currency, 3, 10) &&
+             isNumber(data.taxRatePercent) && data.taxRatePercent >= 0 && data.taxRatePercent <= 50 &&
+             data.taxInclusive is bool &&
+             data.inventoryEnabled is bool &&
+             data.onboardingCompleted is bool &&
+             data.aiQueriesUsedMonth is int && data.aiQueriesUsedMonth >= 0 &&
+             data.paymentMethods is list && data.paymentMethods.size() >= 1 && data.paymentMethods.size() <= 10 &&
+             data.branches is list && data.branches.size() >= 1 && data.branches.size() <= 20 &&
+             data.subscriptionPlan in ['STARTER', 'BASIC', 'BUSINESS', 'GROWTH', 'ENTERPRISE'] &&
+             data.subscriptionStatus in ['ACTIVE', 'PENDING_MPESA', 'GRACE', 'EXPIRED'] &&
+             isOptionalBoundedString(data, 'description', 400) &&
+             isOptionalBoundedString(data, 'county', 80) &&
+             isOptionalBoundedString(data, 'town', 80) &&
+             isOptionalBoundedString(data, 'address', 200) &&
+             isOptionalBoundedString(data, 'phone', 30) &&
+             isOptionalBoundedString(data, 'email', 160) &&
+             isOptionalBoundedString(data, 'mpesaPaybillOrTill', 40) &&
+             isOptionalBoundedString(data, 'openingHours', 80) &&
+             isOptionalBoundedString(data, 'financialYearStart', 30);
+    }
+
+    match /businesses/{businessId} {
+      allow get: if isSignedIn() && isValidId(businessId) && isMember(existing());
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+                       isValidId(businessId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().subscriptionPlan == 'STARTER' &&
+                       incoming().subscriptionStatus == 'ACTIVE' &&
+                       incoming().keys().hasAll(['ownerId', 'memberUids', 'name', 'category', 'country', 'currency', 'taxRatePercent', 'taxInclusive', 'inventoryEnabled', 'paymentMethods', 'branches', 'subscriptionPlan', 'subscriptionStatus', 'onboardingCompleted', 'aiQueriesUsedMonth', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'memberUids', 'name', 'category', 'description', 'country', 'county', 'town', 'address', 'phone', 'email', 'currency', 'taxRatePercent', 'taxInclusive', 'inventoryEnabled', 'mpesaPaybillOrTill', 'openingHours', 'financialYearStart', 'paymentMethods', 'branches', 'subscriptionPlan', 'subscriptionStatus', 'onboardingCompleted', 'aiQueriesUsedMonth', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidBusiness(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(businessId) &&
+                       isValidBusiness(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) && (
+                         (isOwner(existing()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'name', 'category', 'description', 'country', 'county', 'town', 'address', 'phone', 'email', 'currency', 'taxRatePercent', 'taxInclusive', 'inventoryEnabled', 'mpesaPaybillOrTill', 'openingHours', 'financialYearStart', 'paymentMethods', 'branches', 'onboardingCompleted', 'aiQueriesUsedMonth', 'updatedAt'])) ||
+                         (isMember(existing()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['aiQueriesUsedMonth', 'updatedAt'])) ||
+                         (isPlatformAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['subscriptionPlan', 'subscriptionStatus', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(businessId) && isOwner(existing());
+
+      // --- 3. PRODUCTS ---
+      function isValidProduct(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.name, 1, 140) &&
+               isBoundedString(data.sku, 1, 64) &&
+               isBoundedString(data.category, 1, 80) &&
+               isBoundedString(data.unit, 1, 30) &&
+               isNumber(data.buyingPrice) && data.buyingPrice >= 0 &&
+               isNumber(data.sellingPrice) && data.sellingPrice >= 0 &&
+               isNumber(data.quantity) && data.quantity >= 0 &&
+               isNumber(data.minStock) && data.minStock >= 0 &&
+               isNumber(data.reorderQty) && data.reorderQty >= 0 &&
+               data.archived is bool &&
+               isOptionalBoundedString(data, 'barcode', 80) &&
+               isOptionalBoundedString(data, 'description', 400) &&
+               isOptionalBoundedString(data, 'brand', 80) &&
+               isOptionalBoundedString(data, 'supplierName', 120) &&
+               isOptionalBoundedString(data, 'batchNumber', 60) &&
+               isOptionalBoundedString(data, 'expiryDateLabel', 40);
+      }
+
+      match /products/{productId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(productId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(productId) &&
+                         isMember(incoming()) &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'name', 'sku', 'category', 'unit', 'buyingPrice', 'sellingPrice', 'quantity', 'minStock', 'reorderQty', 'archived', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'name', 'sku', 'barcode', 'description', 'category', 'brand', 'unit', 'buyingPrice', 'sellingPrice', 'quantity', 'minStock', 'reorderQty', 'supplierName', 'batchNumber', 'expiryDateLabel', 'archived', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidProduct(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(productId) &&
+                         isMember(existing()) &&
+                         isValidProduct(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sku', 'barcode', 'description', 'category', 'brand', 'unit', 'buyingPrice', 'sellingPrice', 'quantity', 'minStock', 'reorderQty', 'supplierName', 'batchNumber', 'expiryDateLabel', 'archived', 'memberUids', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(businessId) && isValidId(productId) && isOwner(existing());
+      }
+
+      // --- 4. STOCK MOVEMENTS (IMMUTABLE AUDIT LEDGER) ---
+      function isValidStockMovement(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.productId, 1, 128) &&
+               isBoundedString(data.productName, 1, 140) &&
+               data.movementType in ['OPENING_STOCK', 'SALE_DEDUCTION', 'RESTOCK', 'ADJUSTMENT', 'RETURN', 'TRANSFER'] &&
+               isNumber(data.quantityDelta) &&
+               isNumber(data.previousQty) && data.previousQty >= 0 &&
+               isNumber(data.newQty) && data.newQty >= 0 &&
+               isBoundedString(data.reason, 1, 200) &&
+               isBoundedString(data.actorUid, 1, 128) &&
+               isBoundedString(data.actorName, 1, 120) &&
+               isOptionalBoundedString(data, 'branchName', 80) &&
+               isOptionalBoundedString(data, 'referenceId', 128);
+      }
+
+      match /stock_movements/{movementId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(movementId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(movementId) &&
+                         isMember(incoming()) &&
+                         incoming().actorUid == request.auth.uid &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'productId', 'productName', 'movementType', 'quantityDelta', 'previousQty', 'newQty', 'reason', 'actorUid', 'actorName', 'createdAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'productId', 'productName', 'movementType', 'quantityDelta', 'previousQty', 'newQty', 'reason', 'branchName', 'referenceId', 'actorUid', 'actorName', 'createdAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidStockMovement(incoming()) &&
+                         businessExists(businessId);
+
+        allow update, delete: if false;
+      }
+
+      // --- 5. SALES ---
+      function isValidSale(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.clientTxnId, 1, 128) &&
+               isBoundedString(data.receiptNumber, 1, 64) &&
+               isBoundedString(data.itemsSummary, 1, 600) &&
+               data.itemCount is int && data.itemCount >= 1 &&
+               isNumber(data.subtotal) && data.subtotal >= 0 &&
+               isNumber(data.discountAmount) && data.discountAmount >= 0 &&
+               isNumber(data.taxAmount) && data.taxAmount >= 0 &&
+               isNumber(data.totalAmount) && data.totalAmount >= 0 &&
+               isNumber(data.cogsTotal) && data.cogsTotal >= 0 &&
+               isNumber(data.amountPaid) && data.amountPaid >= 0 &&
+               isNumber(data.balanceDue) && data.balanceDue >= 0 &&
+               data.paymentMethod in ['CASH', 'MPESA', 'BANK', 'CREDIT', 'SPLIT'] &&
+               isBoundedString(data.cashierUid, 1, 128) &&
+               isBoundedString(data.cashierName, 1, 120) &&
+               data.status in ['COMPLETED', 'CREDIT_PARTIAL', 'REFUNDED'] &&
+               data.syncStatus in ['SYNCED', 'PENDING_SYNC', 'FAILED'] &&
+               isOptionalBoundedString(data, 'paymentReference', 80) &&
+               isOptionalBoundedString(data, 'customerId', 128) &&
+               isOptionalBoundedString(data, 'customerName', 120) &&
+               isOptionalBoundedString(data, 'branchName', 80) &&
+               isOptionalBoundedString(data, 'notes', 300);
+      }
+
+      match /sales/{saleId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(saleId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(saleId) &&
+                         isMember(incoming()) &&
+                         incoming().cashierUid == request.auth.uid &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'clientTxnId', 'receiptNumber', 'itemsSummary', 'itemCount', 'subtotal', 'discountAmount', 'taxAmount', 'totalAmount', 'cogsTotal', 'amountPaid', 'balanceDue', 'paymentMethod', 'cashierUid', 'cashierName', 'status', 'syncStatus', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'clientTxnId', 'receiptNumber', 'itemsSummary', 'itemCount', 'subtotal', 'discountAmount', 'taxAmount', 'totalAmount', 'cogsTotal', 'amountPaid', 'balanceDue', 'paymentMethod', 'paymentReference', 'customerId', 'customerName', 'branchName', 'cashierUid', 'cashierName', 'status', 'syncStatus', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidSale(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(saleId) &&
+                         isMember(existing()) &&
+                         existing().status != 'REFUNDED' &&
+                         isValidSale(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().clientTxnId == existing().clientTxnId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['amountPaid', 'balanceDue', 'paymentReference', 'status', 'syncStatus', 'notes', 'updatedAt']);
+
+        allow delete: if false;
+      }
+
+      // --- 6. EXPENSES ---
+      function isValidExpense(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.title, 1, 140) &&
+               isBoundedString(data.category, 1, 60) &&
+               isNumber(data.amount) && data.amount > 0 &&
+               isBoundedString(data.paymentMethod, 1, 40) &&
+               data.recurring is bool &&
+               isBoundedString(data.recordedByUid, 1, 128) &&
+               isBoundedString(data.recordedByName, 1, 120) &&
+               isOptionalBoundedString(data, 'reference', 80) &&
+               isOptionalBoundedString(data, 'branchName', 80) &&
+               isOptionalBoundedString(data, 'notes', 300);
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(expenseId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(expenseId) &&
+                         isMember(incoming()) &&
+                         incoming().recordedByUid == request.auth.uid &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'title', 'category', 'amount', 'paymentMethod', 'recurring', 'recordedByUid', 'recordedByName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'title', 'category', 'amount', 'paymentMethod', 'reference', 'branchName', 'recurring', 'notes', 'recordedByUid', 'recordedByName', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidExpense(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(expenseId) &&
+                         isMember(existing()) &&
+                         isValidExpense(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'amount', 'paymentMethod', 'reference', 'branchName', 'recurring', 'notes', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(businessId) && isValidId(expenseId) && isOwner(existing());
+      }
+
+      // --- 7. CUSTOMERS ---
+      function isValidCustomer(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.name, 1, 120) &&
+               isBoundedString(data.phone, 3, 30) &&
+               data.segment in ['REGULAR', 'VIP', 'WHOLESALE', 'CREDIT'] &&
+               isNumber(data.creditLimit) && data.creditLimit >= 0 &&
+               isNumber(data.outstandingBalance) && data.outstandingBalance >= 0 &&
+               data.loyaltyPoints is int && data.loyaltyPoints >= 0 &&
+               isNumber(data.totalSpent) && data.totalSpent >= 0 &&
+               isOptionalBoundedString(data, 'email', 160) &&
+               isOptionalBoundedString(data, 'address', 200) &&
+               isOptionalBoundedString(data, 'notes', 300);
+      }
+
+      match /customers/{customerId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(customerId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(customerId) &&
+                         isMember(incoming()) &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'name', 'phone', 'segment', 'creditLimit', 'outstandingBalance', 'loyaltyPoints', 'totalSpent', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'name', 'phone', 'email', 'address', 'segment', 'creditLimit', 'outstandingBalance', 'loyaltyPoints', 'totalSpent', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidCustomer(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(customerId) &&
+                         isMember(existing()) &&
+                         isValidCustomer(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'address', 'segment', 'creditLimit', 'outstandingBalance', 'loyaltyPoints', 'totalSpent', 'notes', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(businessId) && isValidId(customerId) && isOwner(existing());
+      }
+
+      // --- 8. SUPPLIERS ---
+      function isValidSupplier(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.name, 1, 120) &&
+               isBoundedString(data.phone, 3, 30) &&
+               isBoundedString(data.category, 1, 80) &&
+               isBoundedString(data.productsSummary, 1, 300) &&
+               isNumber(data.unitPriceHint) && data.unitPriceHint >= 0 &&
+               isNumber(data.balanceOwed) && data.balanceOwed >= 0 &&
+               isNumber(data.rating) && data.rating >= 0 && data.rating <= 5 &&
+               isOptionalBoundedString(data, 'email', 160) &&
+               isOptionalBoundedString(data, 'notes', 300);
+      }
+
+      match /suppliers/{supplierId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(supplierId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(supplierId) &&
+                         isMember(incoming()) &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'name', 'phone', 'category', 'productsSummary', 'unitPriceHint', 'balanceOwed', 'rating', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'name', 'phone', 'email', 'category', 'productsSummary', 'unitPriceHint', 'balanceOwed', 'rating', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidSupplier(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(supplierId) &&
+                         isMember(existing()) &&
+                         isValidSupplier(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'category', 'productsSummary', 'unitPriceHint', 'balanceOwed', 'rating', 'notes', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(businessId) && isValidId(supplierId) && isOwner(existing());
+      }
+
+      // --- 9. PURCHASE ORDERS ---
+      function isValidPurchaseOrder(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.supplierId, 1, 128) &&
+               isBoundedString(data.supplierName, 1, 120) &&
+               isBoundedString(data.itemsSummary, 1, 400) &&
+               isNumber(data.totalCost) && data.totalCost > 0 &&
+               data.status in ['ORDERED', 'RECEIVED', 'PAID'] &&
+               isOptionalBoundedString(data, 'branchName', 80) &&
+               isOptionalBoundedString(data, 'invoiceRef', 80) &&
+               isOptionalBoundedString(data, 'notes', 300);
+      }
+
+      match /purchase_orders/{poId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(poId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(poId) &&
+                         isMember(incoming()) &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'supplierId', 'supplierName', 'itemsSummary', 'totalCost', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'supplierId', 'supplierName', 'itemsSummary', 'totalCost', 'status', 'branchName', 'invoiceRef', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidPurchaseOrder(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(poId) &&
+                         isMember(existing()) &&
+                         existing().status != 'PAID' &&
+                         isValidPurchaseOrder(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'invoiceRef', 'notes', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(businessId) && isValidId(poId) && isOwner(existing()) && existing().status == 'ORDERED';
+      }
+
+      // --- 10. INDUSTRY RECORDS ---
+      function isValidIndustryRecord(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.moduleType, 1, 60) &&
+               isBoundedString(data.title, 1, 140) &&
+               isBoundedString(data.subtitle, 1, 240) &&
+               isBoundedString(data.status, 1, 40) &&
+               isNumber(data.amount) && data.amount >= 0 &&
+               isOptionalBoundedString(data, 'scheduledLabel', 80) &&
+               isOptionalBoundedString(data, 'assigneeName', 100) &&
+               isOptionalBoundedString(data, 'notes', 300);
+      }
+
+      match /industry_records/{recordId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(recordId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(recordId) &&
+                         isMember(incoming()) &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'moduleType', 'title', 'subtitle', 'status', 'amount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'moduleType', 'title', 'subtitle', 'status', 'amount', 'scheduledLabel', 'assigneeName', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidIndustryRecord(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(recordId) &&
+                         isMember(existing()) &&
+                         isValidIndustryRecord(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'status', 'amount', 'scheduledLabel', 'assigneeName', 'notes', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(businessId) && isValidId(recordId) && isMember(existing());
+      }
+
+      // --- 11. STAFF MEMBERS ---
+      function isValidStaffMember(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.staffUid, 1, 128) &&
+               isBoundedString(data.displayName, 1, 120) &&
+               isBoundedString(data.email, 3, 160) &&
+               data.role in ['OWNER', 'ADMIN', 'MANAGER', 'CASHIER', 'ACCOUNTANT', 'INVENTORY_MANAGER', 'SALES'] &&
+               isBoundedString(data.branchName, 1, 80) &&
+               data.active is bool;
+      }
+
+      match /staff_members/{memberDocId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(memberDocId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(memberDocId) &&
+                         isOwner(incoming()) &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'staffUid', 'displayName', 'email', 'role', 'branchName', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'staffUid', 'displayName', 'email', 'role', 'branchName', 'active', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidStaffMember(incoming()) &&
+                         businessExists(businessId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(memberDocId) &&
+                         isOwner(existing()) &&
+                         isValidStaffMember(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['role', 'branchName', 'active', 'memberUids', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(businessId) && isValidId(memberDocId) && isOwner(existing());
+      }
+
+      // --- 12. AUDIT LOGS (IMMUTABLE) ---
+      function isValidAuditLog(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               isBoundedString(data.action, 1, 80) &&
+               isBoundedString(data.module, 1, 60) &&
+               isBoundedString(data.summary, 1, 320) &&
+               isBoundedString(data.actorUid, 1, 128) &&
+               isBoundedString(data.actorName, 1, 120);
+      }
+
+      match /audit_logs/{logId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(logId) && isMember(existing());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(logId) &&
+                         isMember(incoming()) &&
+                         incoming().actorUid == request.auth.uid &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'action', 'module', 'summary', 'actorUid', 'actorName', 'createdAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'action', 'module', 'summary', 'actorUid', 'actorName', 'createdAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidAuditLog(incoming()) &&
+                         businessExists(businessId);
+
+        allow update, delete: if false;
+      }
+
+      // --- 13. SUBSCRIPTION ORDERS (M-PESA DARAJA PENDING CALLBACKS) ---
+      function isValidSubscriptionOrder(data) {
+        return data.businessId == businessId &&
+               isBoundedString(data.ownerId, 1, 128) &&
+               isValidMemberList(data) &&
+               data.planId in ['STARTER', 'BASIC', 'BUSINESS', 'GROWTH', 'ENTERPRISE'] &&
+               data.billingCycle in ['MONTHLY', 'ANNUAL'] &&
+               isNumber(data.amount) && data.amount >= 0 &&
+               isBoundedString(data.currency, 3, 10) &&
+               isBoundedString(data.mpesaPhone, 6, 20) &&
+               data.status in ['PENDING_DARAJA_CALLBACK', 'MANUAL_REVIEW', 'VERIFIED', 'FAILED'] &&
+               isOptionalBoundedString(data, 'checkoutRequestId', 120) &&
+               isOptionalBoundedString(data, 'mpesaReceipt', 60) &&
+               isOptionalBoundedString(data, 'notes', 300);
+      }
+
+      match /subscription_orders/{orderId} {
+        allow get: if isSignedIn() && isValidId(businessId) && isValidId(orderId) && (isMember(existing()) || isPlatformAdmin());
+        allow list: if isSignedIn() && isValidId(businessId) && request.auth.uid in resource.data.memberUids;
+
+        // Clients can only create PENDING_DARAJA_CALLBACK or MANUAL_REVIEW (never self-VERIFIED)
+        allow create: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(orderId) &&
+                         isOwner(incoming()) &&
+                         incoming().status in ['PENDING_DARAJA_CALLBACK', 'MANUAL_REVIEW'] &&
+                         incoming().keys().hasAll(['businessId', 'ownerId', 'memberUids', 'planId', 'billingCycle', 'amount', 'currency', 'mpesaPhone', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['businessId', 'ownerId', 'memberUids', 'planId', 'billingCycle', 'amount', 'currency', 'mpesaPhone', 'checkoutRequestId', 'mpesaReceipt', 'status', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidSubscriptionOrder(incoming()) &&
+                         businessExists(businessId);
+
+        // Only platform admin / verified backend can mark VERIFIED
+        allow update: if isSignedIn() &&
+                         isValidId(businessId) &&
+                         isValidId(orderId) &&
+                         isValidSubscriptionOrder(incoming()) &&
+                         incoming().businessId == existing().businessId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) && (
+                           (isPlatformAdmin() &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'mpesaReceipt', 'notes', 'updatedAt'])) ||
+                           (isOwner(existing()) &&
+                             existing().status == 'PENDING_DARAJA_CALLBACK' &&
+                             incoming().status in ['MANUAL_REVIEW', 'FAILED'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'mpesaReceipt', 'notes', 'updatedAt']))
+                         );
+
+        allow delete: if false;
+      }
+    }
+
+    // --- 14. B2B MARKETPLACE LISTINGS ---
+    function isValidMarketplaceListing(data) {
+      return isBoundedString(data.supplierBusinessId, 1, 128) &&
+             isBoundedString(data.ownerId, 1, 128) &&
+             isBoundedString(data.supplierName, 1, 120) &&
+             isBoundedString(data.productName, 1, 140) &&
+             isBoundedString(data.category, 1, 80) &&
+             isBoundedString(data.unit, 1, 30) &&
+             isNumber(data.wholesalePrice) && data.wholesalePrice > 0 &&
+             isBoundedString(data.currency, 3, 10) &&
+             data.minOrderQty is int && data.minOrderQty >= 1 &&
+             isBoundedString(data.county, 1, 80) &&
+             data.verified is bool &&
+             isNumber(data.rating) && data.rating >= 0 && data.rating <= 5;
+    }
+
+    match /marketplace_listings/{listingId} {
+      allow get: if isSignedIn() && isValidId(listingId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(listingId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().verified == false &&
+                       incoming().keys().hasAll(['supplierBusinessId', 'ownerId', 'supplierName', 'productName', 'category', 'unit', 'wholesalePrice', 'currency', 'minOrderQty', 'county', 'verified', 'rating', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['supplierBusinessId', 'ownerId', 'supplierName', 'productName', 'category', 'unit', 'wholesalePrice', 'currency', 'minOrderQty', 'county', 'verified', 'rating', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidMarketplaceListing(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(listingId) &&
+                       isValidMarketplaceListing(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().supplierBusinessId == existing().supplierBusinessId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) && (
+                         (isOwner(existing()) &&
+                           incoming().verified == existing().verified &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['productName', 'category', 'unit', 'wholesalePrice', 'minOrderQty', 'county', 'updatedAt'])) ||
+                         (isPlatformAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'rating', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(listingId) && (isOwner(existing()) || isPlatformAdmin());
+    }
+  }
+}

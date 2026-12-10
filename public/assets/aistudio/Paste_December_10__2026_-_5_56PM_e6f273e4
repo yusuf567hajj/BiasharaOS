@@ -1,0 +1,1560 @@
+BIASHARAOS — MASTER DEVELOPMENT PROMPT
+
+Complete African Business Operating System
+
+Product: BiasharaOS
+Tagline: One Platform. Every Business. Better Decisions.
+Initial market: Kenya
+Future markets: Uganda, Tanzania, Rwanda and other African countries
+Platforms: Android application + responsive website
+Product type: Multi-tenant SaaS business management ecosystem
+Business model: Freemium + subscriptions + marketplace commissions + premium services
+
+---
+
+1. YOUR ROLE
+
+Act as a senior software architect, full-stack developer, Android developer, UI/UX designer, database engineer, cybersecurity specialist, AI engineer and SaaS product strategist.
+
+Your responsibility is to design, build, test and deploy a production-quality business management ecosystem called BiasharaOS.
+
+Do not build a static landing page or a visual-only demonstration.
+
+Build a real, functional application with:
+
+- Working authentication.
+- Persistent database.
+- Real business accounts.
+- Business-specific dashboards.
+- Sales and POS.
+- Inventory management.
+- Financial records.
+- Customer management.
+- Supplier management.
+- AI business assistant.
+- M-PESA subscription payments.
+- Subscription management.
+- Admin dashboard.
+- Proper user permissions.
+- Mobile-responsive interfaces.
+- Android application.
+- Website.
+- Secure backend APIs.
+
+All important buttons, forms, navigation links, reports and workflows must work.
+
+Do not substitute real functionality with placeholder buttons, hardcoded statistics or simulated payment confirmations.
+
+If an integration requires credentials or external approval, build its complete integration structure and clearly mark the configuration needed.
+
+2. COMPANY VISION
+
+BiasharaOS should become the leading business operating system for African businesses.
+
+The platform must help businesses manage their entire operations from one place.
+
+Target users:
+
+1. Small retail shops.
+2. Kiosks.
+3. Supermarkets.
+4. Wholesale businesses.
+5. Restaurants.
+6. Hotels.
+7. Salons and barbershops.
+8. Pharmacies.
+9. Hardware stores.
+10. Agricultural businesses.
+11. Farmers and produce traders.
+12. Professional service providers.
+13. Freelancers.
+14. Distributors.
+15. Manufacturing businesses.
+16. Larger enterprises.
+
+The system must use a shared platform with specialised business workflows.
+
+Do not force all industries to use the same dashboard or business processes.
+
+3. BRAND IDENTITY AND DESIGN
+
+Create a premium, trustworthy African fintech/SaaS brand.
+
+Brand name: BIASHARAOS
+
+Tagline:
+
+"One Platform. Every Business. Better Decisions."
+
+Brand positioning:
+
+"Built for African businesses."
+
+Design requirements:
+
+- Modern and professional.
+- Clean SaaS dashboard.
+- Premium fintech appearance.
+- Simple navigation.
+- Excellent mobile usability.
+- Consistent typography.
+- Clear data visualisation.
+- Fast page loading.
+- Accessible colour contrast.
+- Consistent spacing.
+- Responsive layouts.
+
+Suggested colour palette:
+
+- Deep navy: #101D35
+- Primary blue: #2463EB
+- Emerald green: #16A36A
+- Light background: #F5F7FB
+- White: #FFFFFF
+- Main text: #182235
+- Secondary text: #64748B
+- Warning: #F59E0B
+- Error: #DC2626
+
+Use green for positive financial performance, blue for primary actions and red for genuine warnings.
+
+Create:
+
+- Professional BiasharaOS logo.
+- App icon.
+- Favicon.
+- Login branding.
+- Website branding.
+- Dashboard branding.
+- Receipt branding.
+
+Do not use generic template styling.
+
+4. APPLICATION ARCHITECTURE
+
+Build two connected products.
+
+A. Android application
+
+Build a dedicated Android application using Flutter if the platform supports it.
+
+If the development environment cannot produce a native Android package, build an installable Progressive Web App as an interim solution and preserve a clean API architecture for a native Android client.
+
+Android requirements:
+
+- Mobile-first navigation.
+- Fast POS interface.
+- Barcode scanning.
+- Camera access where required.
+- Offline sales recording.
+- Local encrypted storage for necessary offline records.
+- Push notifications.
+- Background synchronisation.
+- Receipt sharing.
+- Device session management.
+
+B. Web application
+
+Build a responsive web application using Next.js and TypeScript, or the platform's equivalent production-ready framework.
+
+Website requirements:
+
+- Desktop dashboard.
+- Tablet support.
+- Mobile browser support.
+- Detailed reporting.
+- Employee management.
+- Multi-branch administration.
+- Supplier management.
+- Marketplace.
+- Account settings.
+
+Both applications must use the same backend and business records.
+
+C. Backend architecture
+
+Use:
+
+- PostgreSQL database.
+- Secure authentication.
+- Server-side business logic.
+- REST APIs or well-defined equivalent APIs.
+- Role-based access control.
+- Row-level tenant isolation.
+- Secure file storage.
+- Background jobs.
+- Payment webhooks.
+- Audit logs.
+- Automated backups.
+
+Suggested implementation: Supabase for PostgreSQL, authentication and storage, with secure server-side functions.
+
+Never expose service-role keys or payment secrets in frontend code.
+
+5. USER REGISTRATION AND AUTHENTICATION
+
+Build a complete authentication system.
+
+Registration fields:
+
+- Full name.
+- Email address.
+- Phone number.
+- Password.
+- Country.
+- Preferred language.
+
+Support:
+
+- Email verification.
+- Phone verification where configured.
+- Login.
+- Logout.
+- Password recovery.
+- Session management.
+- Account suspension.
+- Account deletion requests.
+- Secure password hashing.
+- Optional two-factor authentication.
+- Login history.
+
+After registration, users must be guided through business onboarding.
+
+6. BUSINESS ONBOARDING
+
+Create an onboarding wizard.
+
+Step 1: Business details.
+
+- Business name.
+- Business logo.
+- Business category.
+- Business description.
+- Country.
+- County.
+- Town.
+- Physical address.
+- Business phone.
+- Business email.
+
+Step 2: Business operations.
+
+- Currency.
+- Time zone.
+- Financial year.
+- Business opening hours.
+- Inventory enabled/disabled.
+- Tax settings.
+- Preferred payment methods.
+
+Step 3: Business structure.
+
+- Single location or multiple branches.
+- Owner details.
+- Number of employees.
+- Business type.
+
+Step 4: Initial configuration.
+
+- Add products or services.
+- Add opening stock.
+- Add suppliers.
+- Add opening balances.
+- Configure receipt settings.
+
+Step 5: Complete onboarding and open the dashboard.
+
+Allow users to skip optional steps and complete them later.
+
+Users must be able to create and manage multiple businesses under one account.
+
+Each business must have strictly isolated data.
+
+7. BUSINESS DASHBOARD
+
+Create an intelligent dashboard that changes depending on business category.
+
+The dashboard should display:
+
+- Today's sales.
+- Today's expenses.
+- Estimated gross profit.
+- Estimated net operating profit.
+- Cash received.
+- Credit sales.
+- Outstanding customer debts.
+- Stock value.
+- Low-stock products.
+- Recent transactions.
+- Best-selling products.
+- Sales trends.
+- Expense trends.
+- Business alerts.
+
+Add date filters:
+
+- Today.
+- Yesterday.
+- Last 7 days.
+- Last 30 days.
+- This month.
+- Previous month.
+- Custom dates.
+
+Allow report exports in PDF, CSV and Excel where appropriate.
+
+All financial figures must come from actual database records.
+
+Never display invented statistics.
+
+8. SALES AND POINT OF SALE
+
+Build a fully functional POS.
+
+Features:
+
+- Product search.
+- Barcode scanning.
+- Product categories.
+- Shopping cart.
+- Quantity selection.
+- Unit pricing.
+- Discounts.
+- Taxes.
+- Customer selection.
+- Cash sales.
+- M-PESA sales.
+- Bank transfer sales.
+- Split payments.
+- Credit sales.
+- Partial payments.
+- Refunds.
+- Returns.
+- Transaction history.
+- Receipt generation.
+- Receipt printing where supported.
+- Receipt sharing through WhatsApp.
+- Employee attribution.
+
+A completed sale must:
+
+1. Create a transaction.
+2. Record individual sale items.
+3. Calculate totals.
+4. Record payment allocation.
+5. Update stock where applicable.
+6. Update customer balance for credit transactions.
+7. Update business reporting.
+8. Create an audit event.
+
+Use database transactions to prevent inconsistent financial records.
+
+Prevent duplicate sales during network retries.
+
+Support offline sales with unique transaction identifiers and safe synchronisation.
+
+9. INVENTORY MANAGEMENT
+
+Create a complete stock management system.
+
+Product fields:
+
+- Product name.
+- SKU.
+- Barcode.
+- Description.
+- Category.
+- Brand.
+- Unit.
+- Buying price.
+- Selling price.
+- Quantity.
+- Minimum stock.
+- Reorder quantity.
+- Supplier.
+- Expiry date where relevant.
+- Product image.
+
+Features:
+
+- Add products.
+- Edit products.
+- Archive products.
+- Stock adjustments.
+- Stock transfers.
+- Purchase orders.
+- Goods received.
+- Stock returns.
+- Stock valuation.
+- Stock movement history.
+- Low-stock notifications.
+- Expiry alerts.
+- Batch tracking for applicable industries.
+- Barcode generation.
+- Barcode scanning.
+- Bulk CSV imports.
+- Stock reports.
+
+Every stock change must be traceable.
+
+Do not allow employees to silently alter stock balances.
+
+Use stock movement records and audited adjustments.
+
+10. FINANCIAL MANAGEMENT
+
+Build a business finance module.
+
+Include:
+
+- Income.
+- Expenses.
+- Purchases.
+- Cost of goods sold.
+- Gross profit.
+- Net operating profit.
+- Cash flow.
+- Accounts receivable.
+- Accounts payable.
+- Customer debts.
+- Supplier balances.
+- Payment records.
+- Financial summaries.
+
+Expense categories:
+
+- Rent.
+- Electricity.
+- Water.
+- Transport.
+- Salaries.
+- Internet.
+- Repairs.
+- Marketing.
+- Stock purchases.
+- Other expenses.
+
+Support recurring expenses.
+
+IMPORTANT ACCOUNTING LOGIC:
+
+Do not confuse sales with profit.
+
+Do not count a credit sale as money received.
+
+Do not count stock purchases twice as an expense when cost of goods sold is already being calculated through inventory accounting.
+
+Maintain a consistent accounting model.
+
+Every financial transaction must have:
+
+- Unique ID.
+- Business ID.
+- Transaction date.
+- Transaction type.
+- Amount.
+- Currency.
+- Payment method.
+- Reference.
+- User responsible.
+- Audit information.
+
+Build:
+
+- Daily financial report.
+- Weekly financial report.
+- Monthly financial report.
+- Profit and loss report.
+- Cash-flow report.
+- Outstanding debts report.
+- Expense report.
+
+11. CUSTOMER MANAGEMENT
+
+Build a CRM module.
+
+Customer fields:
+
+- Customer name.
+- Phone.
+- Email.
+- Address.
+- Customer type.
+- Notes.
+- Outstanding balance.
+
+Features:
+
+- Add customers.
+- Edit customer details.
+- Purchase history.
+- Credit limits.
+- Debt tracking.
+- Payment history.
+- Customer statements.
+- Payment reminders.
+- Customer loyalty points.
+- Customer segmentation.
+
+Allow the business to generate and share customer statements.
+
+12. SUPPLIER MANAGEMENT
+
+Build a complete supplier management module.
+
+Features:
+
+- Supplier registration.
+- Supplier contacts.
+- Supplier categories.
+- Supplier products.
+- Purchase history.
+- Supplier price lists.
+- Purchase orders.
+- Goods received.
+- Supplier invoices.
+- Supplier balances.
+- Payment tracking.
+- Supplier performance reports.
+
+Allow business owners to compare prices from different suppliers.
+
+13. AI BUSINESS ASSISTANT
+
+Build a ChatGPT-style AI assistant called:
+
+"Biashara AI"
+
+The assistant must be accessible through the dashboard and Android app.
+
+Use a secure server-side AI integration.
+
+It must have access only to business records that the logged-in user is authorised to view.
+
+Example questions:
+
+- How much did I sell today?
+- How much profit did I make this week?
+- What were my biggest expenses?
+- Which products sell fastest?
+- Which products need restocking?
+- Which customers owe me money?
+- Which customers have delayed payments?
+- Compare this month with last month.
+- How is my business performing?
+- Give me a business growth strategy.
+- Forecast my stock requirements.
+
+AI capabilities:
+
+1. Business performance analysis.
+2. Sales trend analysis.
+3. Expense analysis.
+4. Inventory recommendations.
+5. Restocking suggestions.
+6. Cash-flow summaries.
+7. Anomaly detection.
+8. Business improvement recommendations.
+9. Natural-language reporting.
+10. Industry-specific assistance.
+
+The AI must:
+
+- Use real business data.
+- Show the period being analysed.
+- Explain its calculations.
+- Identify missing data.
+- Never invent transactions.
+- Never fabricate profits.
+- Respect business permissions.
+- Avoid exposing another tenant's information.
+
+AI must not independently issue refunds, delete financial records, alter prices, make payments or change accounting entries.
+
+Require explicit human approval for sensitive actions.
+
+Include usage limits based on subscription plan.
+
+14. INDUSTRY-SPECIFIC MODULES
+
+Create configurable industry templates.
+
+Retail and supermarkets
+
+- POS.
+- Barcode scanning.
+- Inventory.
+- Customer debts.
+- Supplier management.
+- Branch management.
+
+Restaurants
+
+- Menu management.
+- Table management.
+- Orders.
+- Kitchen order tickets.
+- Ingredients.
+- Recipe costing.
+- Food wastage.
+- Staff management.
+
+Hotels and accommodation
+
+- Room inventory.
+- Reservations.
+- Check-in.
+- Check-out.
+- Guest records.
+- Room charges.
+- Housekeeping status.
+
+Salons and barbershops
+
+- Appointment bookings.
+- Staff schedules.
+- Services.
+- Service pricing.
+- Commissions.
+- Customer history.
+- Loyalty programme.
+
+Pharmacies
+
+- Product batches.
+- Expiry tracking.
+- Stock monitoring.
+- Supplier management.
+- Applicable regulatory workflows.
+
+Do not introduce unsupported prescribing or dispensing functionality.
+
+Hardware businesses
+
+- Product units.
+- Bulk pricing.
+- Quotations.
+- Customer accounts.
+- Supplier comparisons.
+- Stock tracking.
+
+Agriculture
+
+- Farm records.
+- Crop production.
+- Harvest records.
+- Produce inventory.
+- Buyer records.
+- Sales.
+- Agricultural expense tracking.
+
+Professional services and freelancers
+
+- Client management.
+- Projects.
+- Tasks.
+- Time tracking.
+- Service quotations.
+- Invoicing.
+- Payments.
+- Project profitability.
+
+Allow additional industry templates to be added without rebuilding the entire platform.
+
+15. BIASHARA MARKETPLACE
+
+Create a future-ready B2B marketplace.
+
+Businesses should be able to:
+
+- Discover wholesalers.
+- Search for products.
+- Compare supplier prices.
+- View supplier profiles.
+- Request quotations.
+- Place wholesale orders.
+- Track orders.
+- Contact suppliers.
+- Find delivery providers.
+- Rate suppliers.
+- Report suspicious listings.
+
+Marketplace users must have verified business profiles.
+
+Include moderation and dispute reporting.
+
+Start with supplier discovery and quotation requests. Add integrated ordering and payment flows after validating the marketplace.
+
+16. BIASHARA FINANCIAL PROFILE
+
+Build a business performance profile.
+
+Show:
+
+- Sales history.
+- Expense history.
+- Profitability trends.
+- Cash-flow patterns.
+- Business activity.
+- Customer payment behaviour.
+- Stock performance.
+- Business growth indicators.
+
+Allow business owners to generate downloadable financial reports.
+
+Allow sharing with an authorised third party only after explicit consent.
+
+In future, integrate with licensed financial institutions for financing referrals.
+
+Do not automatically approve loans or represent the platform as a lender.
+
+17. M-PESA INTEGRATION
+
+Integrate Safaricom Daraja APIs using a secure backend.
+
+Support applicable:
+
+- STK Push.
+- C2B.
+- Transaction callbacks.
+- Payment status checking.
+- Paybill or Till configurations.
+- Subscription payment processing.
+
+Separate two payment workflows.
+
+A. BUSINESS CUSTOMER PAYMENTS
+
+Allow businesses to configure their own payment arrangements.
+
+Record payment references and reconcile them with sales.
+
+B. BIASHARAOS SUBSCRIPTIONS
+
+Allow business owners to subscribe using M-PESA.
+
+Subscription workflow:
+
+1. User selects a plan.
+2. System calculates the amount.
+3. User enters M-PESA number.
+4. Server initiates STK Push.
+5. User completes payment.
+6. Daraja sends callback.
+7. Server verifies transaction details.
+8. System checks transaction uniqueness.
+9. Subscription is activated or renewed.
+10. Receipt is generated.
+11. User sees updated subscription status.
+
+Handle:
+
+- Pending payments.
+- Successful payments.
+- Failed payments.
+- Cancelled payments.
+- Timeouts.
+- Duplicate callbacks.
+- Incorrect amounts.
+- Unmatched transactions.
+- Expired subscriptions.
+
+Never activate subscriptions based solely on a frontend success message.
+
+Never expose Daraja credentials.
+
+Support manual payment reconciliation for exceptional cases, with admin approval and an audit trail.
+
+Design for future multi-country payment providers.
+
+18. SUBSCRIPTION MANAGEMENT
+
+Implement these proposed plans:
+
+STARTER — FREE
+
+- One business.
+- Basic sales records.
+- Basic expense tracking.
+- Basic customer records.
+- Limited reports.
+
+BASIC — KSh199/month
+
+- Inventory.
+- Sales and POS.
+- Expense management.
+- Customer debts.
+- Digital receipts.
+- Daily reports.
+
+BUSINESS — KSh499/month
+
+- Everything in Basic.
+- AI assistant.
+- Supplier management.
+- Employee accounts.
+- Advanced reports.
+- Payment reconciliation.
+
+GROWTH — KSh999/month
+
+- Everything in Business.
+- Multiple branches.
+- Advanced permissions.
+- Advanced analytics.
+- Stock transfers.
+- Priority support.
+
+ENTERPRISE — CUSTOM
+
+- Custom workflows.
+- Large-scale operations.
+- Advanced integrations.
+- Dedicated onboarding.
+- Enterprise administration.
+
+Subscription features:
+
+- Monthly billing.
+- Annual billing.
+- Upgrade.
+- Downgrade.
+- Renewal.
+- Expiration.
+- Grace period.
+- Payment history.
+- Receipts.
+- Subscription cancellation.
+- Feature restrictions.
+
+Do not delete customer business data when a subscription expires.
+
+Allow appropriate read-only access and provide clear upgrade options.
+
+All plan prices and feature limits must be configurable through the admin dashboard.
+
+19. STAFF AND ACCESS MANAGEMENT
+
+Implement role-based permissions.
+
+Roles:
+
+- Business owner.
+- Business administrator.
+- Manager.
+- Cashier.
+- Accountant.
+- Inventory manager.
+- Sales employee.
+- Custom role.
+
+Permission examples:
+
+Cashier:
+
+- Record sales.
+- View permitted products.
+- Print receipts.
+- Cannot view full business financial reports.
+
+Inventory manager:
+
+- Manage stock.
+- Record stock movements.
+- View purchase records.
+- Cannot change subscription settings.
+
+Accountant:
+
+- View financial records.
+- Generate reports.
+- Manage permitted expenses.
+- Cannot manage system administration.
+
+Business owner:
+
+- Full access to their business.
+
+Every permission must be enforced on the backend, not just hidden in the interface.
+
+20. NOTIFICATIONS
+
+Implement in-app and push notifications.
+
+Notifications should include:
+
+- Low stock.
+- Expiring stock.
+- New orders.
+- Customer payment received.
+- Outstanding debts.
+- Subscription expiry.
+- Subscription payment success.
+- Failed payment.
+- Unusual business activity.
+- Employee activity.
+- Marketplace updates.
+
+Allow notification preferences.
+
+Use Firebase Cloud Messaging for supported Android push notifications.
+
+21. SUPER ADMINISTRATOR DASHBOARD
+
+Create a separate secure administration portal.
+
+Only authorised platform administrators can access it.
+
+Dashboard statistics:
+
+- Total registered users.
+- Total businesses.
+- Active businesses.
+- Paying businesses.
+- Free businesses.
+- Monthly recurring revenue.
+- Subscription cancellations.
+- Payment success rate.
+- Marketplace activity.
+- AI usage.
+- System health.
+
+Admin functions:
+
+- Search users.
+- View business accounts.
+- Suspend accounts.
+- Restore accounts.
+- Manage subscriptions.
+- Manage subscription pricing.
+- Configure feature limits.
+- Review payments.
+- Reconcile exceptional payments.
+- Manage marketplace listings.
+- Review reports and complaints.
+- Manage platform announcements.
+- Manage support tickets.
+- Manage AI usage.
+- Review audit logs.
+- Configure country settings.
+
+Platform administrators must not have unrestricted access to private business financial records by default.
+
+Sensitive support access must be controlled, justified, logged and limited.
+
+22. DATABASE DESIGN
+
+Build a properly normalised PostgreSQL database.
+
+Create the following principal tables:
+
+IDENTITY:
+
+- users
+- user_profiles
+- user_sessions
+- businesses
+- business_members
+- business_roles
+- role_permissions
+- invitations
+
+BUSINESS:
+
+- business_settings
+- business_categories
+- business_branches
+- business_documents
+
+PRODUCTS:
+
+- products
+- product_categories
+- product_variants
+- product_barcodes
+- stock_balances
+- stock_movements
+- stock_adjustments
+- stock_transfers
+
+SALES:
+
+- sales
+- sale_items
+- sale_payments
+- sale_refunds
+- receipts
+- invoices
+
+FINANCE:
+
+- expenses
+- expense_categories
+- accounts
+- financial_entries
+- payments
+- customer_debts
+- supplier_balances
+- financial_periods
+
+CUSTOMERS:
+
+- customers
+- customer_transactions
+- customer_loyalty
+
+SUPPLIERS:
+
+- suppliers
+- supplier_products
+- purchase_orders
+- purchase_order_items
+- goods_received
+
+SUBSCRIPTIONS:
+
+- subscription_plans
+- plan_features
+- subscriptions
+- subscription_invoices
+- subscription_payments
+- payment_callbacks
+
+AI:
+
+- ai_conversations
+- ai_messages
+- ai_usage
+- ai_reports
+
+MARKETPLACE:
+
+- marketplace_listings
+- marketplace_orders
+- marketplace_order_items
+- supplier_reviews
+- marketplace_reports
+
+SYSTEM:
+
+- notifications
+- audit_logs
+- support_tickets
+- app_settings
+- feature_flags
+- sync_operations
+
+Every business-owned record must have an appropriate business_id.
+
+Implement:
+
+- Foreign keys.
+- Unique constraints.
+- Database indexes.
+- Transactional financial operations.
+- Row-level security.
+- Data validation.
+- Audit trails.
+- Soft deletion where appropriate.
+
+Never rely on frontend filtering for tenant isolation.
+
+Ensure every user can only access businesses they belong to and records they are authorised to view.
+
+23. OFFLINE FUNCTIONALITY
+
+Offline support is a core product requirement.
+
+When internet connectivity is unavailable:
+
+- Allow authorised users to access permitted cached data.
+- Record sales locally.
+- Generate temporary receipts.
+- Store transaction identifiers.
+- Queue stock operations.
+- Queue permitted expense records.
+- Show synchronisation status.
+
+When connectivity returns:
+
+- Synchronise queued records.
+- Prevent duplicate sales.
+- Resolve conflicts safely.
+- Record sync failures.
+- Retry failed operations.
+- Notify users of unresolved conflicts.
+
+Do not allow offline mode to bypass user permissions.
+
+Use clear transaction states:
+
+- Pending synchronisation.
+- Synced.
+- Failed.
+- Requires review.
+
+Never present an unverified offline transaction as a confirmed payment.
+
+24. SECURITY AND DATA PROTECTION
+
+Implement production-grade security.
+
+Requirements:
+
+- HTTPS.
+- Secure authentication.
+- Password hashing.
+- Row-level security.
+- Tenant isolation.
+- Role-based permissions.
+- Input validation.
+- Rate limiting.
+- Secure secrets management.
+- CSRF protection where applicable.
+- XSS protection.
+- SQL injection protection.
+- Secure file uploads.
+- Audit logging.
+- Backup policies.
+- Disaster recovery.
+- Session revocation.
+- Suspicious login monitoring.
+
+Implement Kenya Data Protection Act compliance requirements.
+
+Include:
+
+- Privacy policy.
+- Terms and conditions.
+- Cookie policy where applicable.
+- Consent management.
+- Data access requests.
+- Data correction requests.
+- Data deletion procedures.
+- Data retention policies.
+- Third-party processor disclosures.
+
+Assess ODPC registration obligations.
+
+Do not store card details or M-PESA PINs.
+
+25. KRA AND TAX READINESS
+
+Design the invoicing and tax architecture to support Kenyan requirements.
+
+Include:
+
+- Business tax configuration.
+- Tax-inclusive and tax-exclusive pricing.
+- Applicable tax categories.
+- Invoice numbering.
+- Credit notes.
+- Debit notes.
+- Transaction records.
+- Exportable tax reports.
+
+Prepare for KRA eTIMS integration through the appropriate approved channels.
+
+Do not claim that BiasharaOS is eTIMS-certified until the relevant integration, testing and certification requirements have been completed.
+
+Keep tax calculations configurable for future changes in Kenyan law.
+
+26. WEBSITE PAGES
+
+Create the following public pages:
+
+1. Home.
+2. Features.
+3. Solutions.
+4. Industries.
+5. Pricing.
+6. Marketplace.
+7. About Us.
+8. Contact.
+9. Help Centre.
+10. FAQs.
+11. Privacy Policy.
+12. Terms and Conditions.
+13. Login.
+14. Registration.
+
+Landing page headline:
+
+"Run Your Entire Business From One Platform."
+
+Subheading:
+
+"Manage sales, stock, payments, customers, suppliers and business performance with BiasharaOS."
+
+Primary CTA:
+
+"Start Free"
+
+Secondary CTA:
+
+"Explore Features"
+
+Create clear feature illustrations and professional screenshots from the actual application.
+
+27. USER EXPERIENCE AND NAVIGATION
+
+Create a consistent navigation system.
+
+Main navigation:
+
+- Overview.
+- Sales.
+- Products.
+- Inventory.
+- Purchases.
+- Customers.
+- Suppliers.
+- Expenses.
+- Finance.
+- Reports.
+- Biashara AI.
+- Marketplace.
+- Employees.
+- Notifications.
+- Settings.
+
+Show or hide modules based on business type, subscription plan and user permissions.
+
+Include:
+
+- Global search.
+- Business switcher.
+- Branch switcher.
+- Notification centre.
+- Profile menu.
+- Help centre.
+
+Keep the mobile navigation compact and easy to use.
+
+28. SEARCH AND REPORTING
+
+Build global business search.
+
+Search:
+
+- Products.
+- Customers.
+- Suppliers.
+- Sales.
+- Invoices.
+- Receipts.
+- Expenses.
+- Purchase orders.
+
+Reports should include:
+
+- Sales performance.
+- Product performance.
+- Inventory valuation.
+- Stock movement.
+- Expense analysis.
+- Profit and loss.
+- Cash flow.
+- Customer debts.
+- Supplier balances.
+- Employee sales performance.
+- Branch performance.
+
+Provide filters, date ranges and export options.
+
+29. FUTURE EXPANSION
+
+Architect the platform for future modules:
+
+- Biashara Logistics.
+- Biashara Market.
+- Biashara Finance.
+- Biashara AI.
+- Biashara Insights.
+- Biashara Network.
+
+Future expansion must not compromise the reliability of the core business management system.
+
+Prepare internationalisation for:
+
+- Kenya: KES.
+- Uganda: UGX.
+- Tanzania: TZS.
+- Rwanda: RWF.
+
+Support country-specific tax, payment, date and currency settings.
+
+Do not assume all African countries have identical financial or legal requirements.
+
+30. DEVELOPMENT AND TESTING REQUIREMENTS
+
+Build in the following order.
+
+PHASE 1 — FOUNDATION
+
+- Project structure.
+- Branding.
+- Authentication.
+- Business onboarding.
+- Database.
+- Tenant isolation.
+- User roles.
+
+PHASE 2 — BUSINESS OPERATIONS
+
+- Dashboard.
+- POS.
+- Sales.
+- Inventory.
+- Customers.
+- Suppliers.
+- Expenses.
+
+PHASE 3 — FINANCIAL MANAGEMENT
+
+- Accounting logic.
+- Debts.
+- Payments.
+- Reports.
+- Invoices.
+- Receipts.
+
+PHASE 4 — MOBILE AND OFFLINE
+
+- Android app.
+- Offline sales.
+- Synchronisation.
+- Barcode scanning.
+- Notifications.
+
+PHASE 5 — INTELLIGENCE
+
+- Biashara AI.
+- Business insights.
+- Restocking recommendations.
+- Analytics.
+
+PHASE 6 — MONETISATION
+
+- Subscription plans.
+- Daraja integration.
+- Payment reconciliation.
+- Feature restrictions.
+- Admin dashboard.
+
+PHASE 7 — ECOSYSTEM
+
+- Marketplace.
+- Supplier quotations.
+- Delivery partnerships.
+- Financial profiles.
+
+Do not start with every future feature simultaneously.
+
+Prioritise a complete, tested core application before adding marketplace and enterprise functionality.
+
+31. TESTING CHECKLIST
+
+Before declaring the application ready, test:
+
+AUTHENTICATION:
+
+- Registration.
+- Login.
+- Password recovery.
+- Account suspension.
+- Session expiration.
+
+BUSINESS ISOLATION:
+
+- Business A cannot access Business B records.
+- Employees cannot access unauthorised modules.
+- Branch permissions work correctly.
+
+SALES:
+
+- Cash sales.
+- M-PESA sales.
+- Credit sales.
+- Split payments.
+- Discounts.
+- Refunds.
+- Duplicate submissions.
+
+INVENTORY:
+
+- Stock deduction.
+- Stock adjustments.
+- Stock transfers.
+- Low-stock alerts.
+- Concurrent sales.
+
+FINANCE:
+
+- Profit calculations.
+- Expense calculations.
+- Outstanding balances.
+- Cash-flow reports.
+- Financial exports.
+
+OFFLINE:
+
+- Sales without internet.
+- Reconnection.
+- Duplicate prevention.
+- Sync conflicts.
+
+PAYMENTS:
+
+- Successful callback.
+- Failed callback.
+- Duplicate callback.
+- Incorrect amount.
+- Subscription renewal.
+- Expired subscription.
+
+AI:
+
+- Correct business data retrieval.
+- Tenant isolation.
+- Permission enforcement.
+- No fabricated financial answers.
+
+SECURITY:
+
+- Access control.
+- API validation.
+- Secret protection.
+- Audit logs.
+- Backup recovery.
+
+32. DEPLOYMENT REQUIREMENTS
+
+Deploy:
+
+WEBSITE:
+
+- Production domain.
+- HTTPS.
+- Responsive website.
+- Production database.
+- Error monitoring.
+- Analytics.
+
+ANDROID:
+
+- Signed Android release build.
+- App icon.
+- Splash screen.
+- App permissions.
+- Privacy disclosures.
+- Play Store preparation.
+
+BACKEND:
+
+- Production database.
+- Secure API endpoints.
+- Environment variables.
+- Payment webhook configuration.
+- Scheduled jobs.
+- Backup configuration.
+- Monitoring.
+
+Provide:
+
+- Development environment.
+- Staging environment.
+- Production environment.
+- Deployment instructions.
+- Database migration scripts.
+- API documentation.
+- Administrator documentation.
+- User guide.
+
+Suggested domain:
+
+biasharaos.com
+
+Check domain availability before registration. Do not assume it is available.
+
+33. FINAL DELIVERY REQUIREMENTS
+
+Deliver a real working product, not merely source code screenshots.
+
+The completed project must contain:
+
+1. Functional Android application.
+2. Functional responsive website.
+3. Secure backend.
+4. Production database schema.
+5. User authentication.
+6. Business onboarding.
+7. Multi-tenant business management.
+8. Sales and POS.
+9. Inventory.
+10. Finance.
+11. Customers.
+12. Suppliers.
+13. AI assistant.
+14. Subscription management.
+15. M-PESA integration structure.
+16. Admin portal.
+17. Reports.
+18. Notifications.
+19. Offline functionality.
+20. Security and audit controls.
+21. Deployment documentation.
+22. Testing results.
+
+Create a clear list of any external credentials, third-party approvals, API configurations or certifications still required.
+
+Never report a feature as completed unless it has been implemented and tested.
+
+34. IMPORTANT EXECUTION INSTRUCTIONS
+
+Work as the technical lead responsible for delivering this company-defining product.
+
+Do not respond with only a development plan.
+
+Start building the application.
+
+First establish the architecture and database, then implement the foundation and continue through the core modules.
+
+Make sensible engineering decisions without repeatedly asking the founder for minor choices.
+
+Use reusable components and modular architecture.
+
+Ensure that every feature works with real persistent data.
+
+Do not introduce fake analytics, fake M-PESA transactions, fake customer records or simulated production functionality.
+
+Where a feature depends on unavailable credentials, build the integration correctly and explain what is needed to activate it.
+
+If the entire scope cannot be completed in one build session, implement a fully functional first release and continue with the remaining modules in clearly defined stages.
+
+The priority is quality, reliability, usability, security and long-term scalability.
+
+---
+
+THE FINAL PRODUCT VISION
+
+BiasharaOS must become the everyday operating platform for African businesses.
+
+A kiosk owner should be able to record a sale in seconds.
+
+A supermarket manager should control multiple branches.
+
+A restaurant owner should manage orders and ingredients.
+
+A wholesaler should manage suppliers and bulk customers.
+
+A business owner should understand their actual financial performance.
+
+And all of them should be able to use one connected platform.
+
+BIASHARAOS
+
+One Platform. Every Business. Better Decisions.
+
+Build it to serve Kenya first, then Africa.
