@@ -48,10 +48,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.core.rememberAsyncDrawableBitmap
 import com.example.data.model.Business
 import com.example.data.model.SubscriptionPlan
 import com.example.ui.theme.DeepNavy
@@ -101,19 +101,22 @@ fun BiasharaAiScreen(
                     colors = CardDefaults.cardColors(containerColor = DeepNavy)
                 ) {
                     Column {
+                        val bannerBitmap = rememberAsyncDrawableBitmap(R.drawable.img_biashara_ai_banner_1796915022257)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(130.dp)
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_biashara_ai_banner_1796915022257),
-                                contentDescription = "Biashara AI business intelligence illustration",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                            )
+                            if (bannerBitmap != null) {
+                                Image(
+                                    bitmap = bannerBitmap,
+                                    contentDescription = "Biashara AI business intelligence illustration",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                                )
+                            }
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()

@@ -34,6 +34,7 @@ import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.content
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
@@ -117,7 +118,7 @@ class BiasharaViewModel(
     private val aiHistory = mutableListOf<Content>()
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.ensureUserProfile(
                 fullName = userDisplayName,
                 email = userEmail,
