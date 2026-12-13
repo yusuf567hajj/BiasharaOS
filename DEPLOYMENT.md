@@ -1,4 +1,4 @@
-# BiasharaOS — Deployment & Build Guide (Cloud Run Web + Android APK)
+# BiasharaOS — Deployment & Build Guide (Firebase Hosting + Android APK)
 
 BiasharaOS ships two synchronized applications in this repository sharing the **exact same Firebase project (`gen-lang-client-0218752675`)** and **named Firestore database (`ai-studio-android-biashara-fa62ce16-5302-4a6b-833a-4e5409add992`)**:
 
@@ -7,53 +7,37 @@ BiasharaOS ships two synchronized applications in this repository sharing the **
 
 ---
 
-## Part 1: Shared Firebase Web Setup (One-Time)
+## Part 1: Publish the Website on Free Firebase Hosting (Spark Plan)
 
-1. Open [Firebase Console](https://console.firebase.google.com/) and select project **`gen-lang-client-0218752675`**.
-2. **(Optional, required only for browser Biashara AI)** Go to **Project Settings → Your apps → Add app → Web**, register `BiasharaOS Web`, and copy its `appId` (`1:922769828428:web:...`) into `/web/.env` as `VITE_FIREBASE_APP_ID=...`.
-3. **(Required for Google Sign-In on Cloud Run)** Go to **Authentication → Settings → Authorized domains** and add your Cloud Run hostname (for example `biasharaos-web-xxxx.run.app`, and any custom domain you bind).
-4. Deploy updated Firestore rules if needed:
+Static hosting on **Firebase Hosting** works completely on the free **Firebase Spark plan** without Cloud Run, Cloud Build, or a paid billing account. See `FIREBASE_HOSTING_DEPLOY.md` for full details.
+
+1. **Install & log into Firebase CLI** (one-time):
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   ```
+2. **(Optional, required only for browser Biashara AI)** Register a Web App in **Firebase Console → Project Settings → Your apps**, copy `web/.env.example` to `web/.env` (untracked by Git), and set `VITE_FIREBASE_APP_ID=...`.
+3. **Build production assets into `web/dist`**:
+   ```bash
+   npm --prefix web install
+   npm --prefix web run build
+   ```
+4. **Deploy to Firebase Hosting**:
+   ```bash
+   firebase deploy --only hosting
+   ```
+   Your live URLs will be:
+   - `https://gen-lang-client-0218752675.web.app`
+   - `https://gen-lang-client-0218752675.firebaseapp.com`
+5. *(If you attach a custom domain)* Add the domain under **Firebase Console → Authentication → Settings → Authorized domains**.
+6. *(Optional, if `firestore.rules` changed)* Deploy rules separately:
    ```bash
    firebase deploy --only firestore:rules
    ```
 
 ---
 
-## Part 2: Publish the Website to Google Cloud Run (No GitHub Pages)
-
-### Option A: Direct Source Deploy (Fastest)
-From the repository root:
-
-```bash
-gcloud config set project gen-lang-client-0218752675
-
-gcloud run deploy biasharaos-web \
-  --source ./web \
-  --region europe-west1 \
-  --platform managed \
-  --allow-unauthenticated \
-  --port 8080
-```
-
-> If you configured `VITE_FIREBASE_APP_ID`, build and push via Docker / Cloud Build so Vite embeds the variable at build time:
-
-### Option B: Cloud Build + Artifact Registry
-```bash
-gcloud artifacts repositories create biasharaos \
-  --repository-format=docker \
-  --location=europe-west1
-
-gcloud builds submit \
-  --config=web/cloudbuild.yaml \
-  --substitutions=_REGION=europe-west1,_REPO=biasharaos,_VITE_FIREBASE_APP_ID="1:922769828428:web:YOUR_WEB_APP_ID" \
-  .
-```
-
-After Cloud Run finishes, copy the service URL (e.g. `https://biasharaos-web-xxxxx-ew.a.run.app`) and add its domain to **Firebase Authentication → Authorized domains**.
-
----
-
-## Part 3: Generate the Android APK
+## Part 2: Generate the Android APK
 
 All Android source files in `/app` remain intact. Build locally or in CI from the repository root:
 
